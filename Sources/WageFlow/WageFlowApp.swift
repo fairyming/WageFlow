@@ -284,6 +284,20 @@ struct Dashboard: View {
         return "LIVE"
     }
 
+    /// Matches the earnings-card control, reused wherever the amount is shown.
+    private var incomeVisibilityButton: some View {
+        Button { store.settings.hideIncome.toggle() } label: {
+            Image(systemName: store.settings.hideIncome ? "eye.slash" : "eye")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(store.tint)
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(store.settings.hideIncome ? "显示收入金额" : "隐藏收入金额")
+        .accessibilityLabel(store.settings.hideIncome ? "显示收入金额" : "隐藏收入金额")
+    }
+
     private var today: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let s = store.snapshot(at: context.date)
@@ -318,16 +332,7 @@ struct Dashboard: View {
                             Text("今日已赚 / EARNED TODAY")
                                 .font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(.secondary)
                             Spacer()
-                            Button { store.settings.hideIncome.toggle() } label: {
-                                Image(systemName: store.settings.hideIncome ? "eye.slash" : "eye")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(store.tint)
-                                    .frame(width: 22, height: 22)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .help(store.settings.hideIncome ? "显示收入金额" : "隐藏收入金额")
-                            .accessibilityLabel(store.settings.hideIncome ? "显示收入金额" : "隐藏收入金额")
+                            incomeVisibilityButton
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Group {
@@ -443,6 +448,9 @@ struct Dashboard: View {
             }
             .padding(.top, 2)
             .accessibilityElement(children: .combine)
+        }
+        .overlay(alignment: .topTrailing) {
+            incomeVisibilityButton.padding(14)
         }
     }
 
